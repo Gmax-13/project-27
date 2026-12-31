@@ -25,7 +25,7 @@ export function Recap({ m }: { m: string }) {
       if (!c.signal.aborted) setFilm({ url: URL.createObjectURL(blob), blob })
     } catch (e) { if (!c.signal.aborted) setErr(why(e)) } finally { if (stop.current === c) setStep('') }
   }
-  const save = async () => { try { if (await window.planner.saveVideo(`${monthName(m)} recap.mp4`, new Uint8Array(await film!.blob.arrayBuffer()))) toast('Video saved') } catch (e) { toast(`Couldn’t save the video: ${why(e)}`) } }
+  const save = async () => { try { if (await window.planner.saveFile(`${monthName(m)} recap.mp4`, new Uint8Array(await film!.blob.arrayBuffer()))) toast('Video saved') } catch (e) { toast(`Couldn’t save the video: ${why(e)}`) } }
   if (!available(facts(data, m, useApp.getState().today, true)).length) return <p className="empty">Tick a habit or log a mood this month, then come back to make its video.</p>
   return <div className="recap"><div className="screen">{film ? <video src={film.url} controls autoPlay aria-label={`${monthName(m)} recap`} /> : <div className={`still ${step ? 'on' : ''}`}><Clapperboard />{step === 'write' ? <p role="status">Claude is writing your {monthName(m).split(' ')[0]}…</p> : step === 'draw' ? <><p role="status">Drawing your video… {Math.round(pct * 100)}%</p><div className="meter"><i style={{ width: `${pct * 100}%` }} /></div></> : <p>{saved ? `“${saved.title}”` : `${monthName(m)}, as a short film`}</p>}</div>}</div>
     <div className="stack" style={{ gap: 14 }}><p>Claude picks the moments and writes the words. Your planner draws the video, with music, on this PC.</p>

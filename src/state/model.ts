@@ -25,6 +25,7 @@ export interface Day {
 }
 export interface Step { id: string; text: string; done: boolean; doneOn?: ISO }
 export interface Goal { id: string; title: string; color: Color; steps: Step[] }
+export interface BigGoal { id: string; title: string; why?: string; done: boolean; doneOn?: ISO }
 export interface Plan { id: string; title: string; date: ISO; start?: number; end?: number; color: Color; note?: string; uid?: string }
 export interface Workout { id: string; date: ISO; type: string; mins: number }
 export interface Money { id: string; name: string; amount: number; month: string }
@@ -61,6 +62,8 @@ export interface Data {
   days: Record<ISO, Day>
   todos: Todo[]
   goals: Goal[]
+  /** The big yearly goals. Each one is a shard of the medal. */
+  big: BigGoal[]
   bucket: Step[]
   wheel: number[]
   plans: Plan[]
@@ -93,7 +96,7 @@ export const blank = (): Data => ({
   version: VERSION, ready: false,
   profile: { name: '', word: '', vision: '', currency: 'EUR' },
   settings: { theme: 'alpine', scene: 'mountain', sound: true, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3 },
-  banked: 0, quotes: [], habits: DAILY.map(h => ({ ...h })), days: {}, todos: [], goals: [], bucket: [], wheel: AREAS.map(() => 5),
+  banked: 0, quotes: [], habits: DAILY.map(h => ({ ...h })), days: {}, todos: [], goals: [], big: [], bucket: [], wheel: AREAS.map(() => 5),
   plans: [], workouts: [], groceries: [], jar: { saved: 0, goal: 0 }, income: [], spends: [],
   cats: ['Home', 'Food', 'Transport', 'Shopping', 'Fun', 'Health', 'Other'].map(n => ({ id: n.toLowerCase(), name: n, limit: 0 })),
   subs: [], bills: [], wishes: [], projects: [], tasks: [], board: [], resets: {}, recaps: {},

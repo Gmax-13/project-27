@@ -11,6 +11,7 @@ import { Trail } from '../components/Trail'
 import { HabitEditor } from '../components/HabitEditor'
 import { ScenePicker, thumb } from '../components/ScenePicker'
 import { BibleButton, BibleReader, GitHubCard, Quote } from '../components/Daily'
+import { Medal } from '../medal/Medal'
 import { DiaryCorner } from '../components/Diary'
 
 const GREET: Record<Tod, string> = { sunrise: 'Good morning', day: 'Good day', sunset: 'Good evening', night: 'Good night' }
@@ -63,7 +64,7 @@ export function Today() {
     <div className="hero">
       <div className="eyebrow">{fmt(today, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}<span style={{ opacity: .5, margin: '0 9px' }}>|</span>{hm(now.getHours() * 60 + now.getMinutes())}</div>
       <h1>{GREET[tod]}, {data.profile.name}</h1>{data.profile.word && <p className="my">My word for 2027 is <em>{data.profile.word}</em></p>}<Quote />
-      <div className="stats"><div><span className="chip">🔥 <b>{dayStreak(data, today)}</b> day streak</span><span className="chip" title="10 points a habit, 5 a to-do, 20 a goal step"><span className="orb" /><b>{p.toLocaleString('en-GB')}</b> points <span className="sep" /><span style={{ opacity: .7 }}>level {level(p)}</span></span></div>
+      <div className="stats"><div>{data.big.length > 0 && <button type="button" className="chip medalchip" aria-label={`Yearly goals: ${data.big.filter(g => g.done).length} of ${data.big.length} done`} onClick={() => go('goals')}><Medal n={data.big.length} won={data.big.map(g => g.done)} whole={data.big.every(g => g.done)} shine={false} /><b>{data.big.filter(g => g.done).length}/{data.big.length}</b> shards</button>}<span className="chip">🔥 <b>{dayStreak(data, today)}</b> day streak</span><span className="chip" title="10 points a habit, 5 a to-do, 20 a goal step, 250 a yearly goal"><span className="orb" /><b>{p.toLocaleString('en-GB')}</b> points <span className="sep" /><span style={{ opacity: .7 }}>level {level(p)}</span></span></div>
         <div><div className="chip bar"><Ring pct={habits.length ? done / habits.length : 0} size={46} stroke={5} color="#f0a263"><b style={{ fontSize: 14 }}>{done}</b></Ring><span style={{ margin: '0 2px 0 4px' }}><b style={{ fontSize: 14.5 }}>{done} of {habits.length}</b> done</span><span className="sep" />
           {TIMES.map(t => { const I = ICON[t]; return <button key={t} type="button" className={`round ${realTod(now.getHours()) === t ? 'real' : ''}`} aria-label={`Show ${t}`} title={t} aria-pressed={tod === t} onClick={() => useApp.setState({ tod: realTod(now.getHours()) === t ? null : t })}><I /></button> })}
           <span className="sep" /><button type="button" className="scenebtn" onClick={() => setOpen('scene')}><img src={thumb(data.settings.scene, tod)} alt="" />Scene</button></div></div></div>

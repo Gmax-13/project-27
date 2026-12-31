@@ -8,12 +8,14 @@ A personal yearly planner for Windows, with a little climber who goes higher eve
 |---|---|---|
 | ![Night mode](docs/night.jpg) | ![Finances](docs/finances.jpg) | ![A frame from a recap video](docs/recap.jpg) |
 
+![The full medal, won by finishing every yearly goal](docs/medal.jpg)
+
 ## What's in it
 
 - **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, a random Bible chapter, your GitHub contributions, and a password-locked diary
 - **Calendar:** week and month views, drag to move, `.ics` import
 - **Health:** water, sleep, steps, workouts, meals and groceries
-- **Goals:** step trails, a mountain to climb, a life wheel and a bucket list
+- **Goals:** the big yearly goals, each worth a shard of a medal that only comes together when you finish them all, plus step trails, a mountain to climb, a life wheel and a bucket list
 - **Finances:** savings jar, budget, bills, subscriptions, no-spend days and a wishlist
 - **Work:** projects and tasks
 - **Vision board, Year in dots, Monthly reset** and a **monthly recap video** you can save as an MP4

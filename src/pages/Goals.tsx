@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AREAS, COLORS, uid, type Goal } from '../state/model'
+import { AREAS, COLORS, uid, YEAR, type Goal } from '../state/model'
 import { climb, goalPct, overallPct } from '../state/rules'
 import { remove, update, useApp, useData, useToday } from '../state/store'
 import { bank, toggleStep } from '../state/actions'
@@ -7,6 +7,7 @@ import { Adder, arrows, Blocks, Del, Editable, Swatches, Tick } from '../compone
 import { Trail } from '../components/Trail'
 import { Climber } from '../scenes/Climber'
 import { along } from '../scenes/Backdrop'
+import { BigGoals } from '../medal/BigGoals'
 import type { Pt } from '../scenes/art'
 
 const PATH: Pt[] = [[150, 372], [226, 336], [212, 298], [296, 262], [282, 222], [350, 184], [342, 144], [400, 84]]
@@ -40,6 +41,7 @@ export function Goals() {
   const G = (d: { goals: Goal[] }, id: string) => d.goals.find(g => g.id === id)!, done = (on: boolean) => { if (on) setTada(Date.now()) }
   return <><div className="head" style={{ minHeight: 230, alignItems: 'flex-start', paddingTop: 30 }}><div><div className="eyebrow">Your 2027 climb</div><h1 style={{ maxWidth: '20em', fontSize: 38, lineHeight: 1.2 }}>{data.profile.vision ? <Editable label="who you want to be" value={data.profile.vision} onSave={v => update(d => { d.profile.vision = v })} /> : <button className="ed" onClick={() => update(d => { d.profile.vision = 'Someone who…' })}>Who do you want to be?</button>}</h1><div className="num" style={{ fontSize: 48, lineHeight: 1.2 }}>{overallPct(data)}%</div></div></div>
     <Blocks page="goals" blocks={[
+      { id: 'big', title: 'The big ones', hint: `your yearly goals for ${YEAR}`, span: 12, className: 'bigcard', body: <BigGoals /> },
       { id: 'goals', title: 'Your goals', hint: 'tick a step to climb', span: 12, body: <><div className="goalgrid">{data.goals.map(g => <article key={g.id} className="goal" data-c={g.color}><div className="row"><h3 className="grow"><Editable label="goal" value={g.title} onSave={v => update(d => { G(d, g.id).title = v })} /></h3><span className="num" style={{ fontSize: 20 }}>{goalPct(g)}%</span><button className="icon" aria-label={`Colour of ${g.title}`} title="Colour" onClick={() => setPaint(paint === g.id ? '' : g.id)}><i style={{ width: 15, height: 15, borderRadius: '50%', background: 'var(--c)', border: '2px solid #fff' }} /></button><Del label={`Delete ${g.title}`} onClick={() => remove('Goal deleted', d => { G(d, g.id).steps.forEach(s => bank(d, s.done, 'step')); d.goals = d.goals.filter(x => x.id !== g.id) })} /></div>
         {paint === g.id && <Swatches value={g.color} onChange={c => { update(d => { G(d, g.id).color = c }); setPaint('') }} />}<Trail goal={g} />
         <ul className="stack">{g.steps.map(s => <li key={s.id} className={`line ${s.done ? 'done' : ''}`}><Tick on={s.done} label={s.text} onClick={() => done(toggleStep(d => G(d, g.id).steps, s.id, today))} /><Editable className="grow" label="step" value={s.text} onSave={v => update(d => { G(d, g.id).steps.find(x => x.id === s.id)!.text = v })} /><Del label={`Delete ${s.text}`} onClick={() => remove('Step deleted', d => { bank(d, s.done, 'step'); G(d, g.id).steps = G(d, g.id).steps.filter(x => x.id !== s.id) })} /></li>)}</ul><Adder placeholder="Add the next step" onAdd={t => update(d => { G(d, g.id).steps.push({ id: uid(), text: t, done: false }) })} /></article>)}</div>{!data.goals.length && <p className="empty">Add your first goal, then break it into small steps.</p>}<Adder placeholder="Add a goal" dark max={60} onAdd={t => update(d => { d.goals.push({ id: uid(), title: t, color: COLORS[d.goals.length % 8], steps: [] }) })} /></> },

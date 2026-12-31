@@ -6,6 +6,7 @@ import '@fontsource-variable/doto/index.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import './styles/pages.css'
+import './styles/medal.css'
 import { boot } from './state/store'
 import { App } from './App'
 

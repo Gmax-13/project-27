@@ -66,8 +66,9 @@ function start() {
   ipcMain.handle('diary-change', (_e, a: string, b: string) => diary.change(a, b))
   ipcMain.handle('diary-lock', () => diary.lock())
   ipcMain.handle('ask-claude', (_e, system: string, prompt: string, schema: object) => askClaude(system, prompt, schema, app.getPath('userData')))
-  ipcMain.handle('save-video', async (_e, name: string, bytes: Uint8Array) => {
-    const r = await dialog.showSaveDialog(win!, { title: 'Save your video', defaultPath: path.join(app.getPath('videos'), path.basename(name)), filters: [{ name: 'Video', extensions: ['mp4'] }] })
+  ipcMain.handle('save-file', async (_e, name: string, bytes: Uint8Array) => {
+    const film = name.endsWith('.mp4')
+    const r = await dialog.showSaveDialog(win!, { title: 'Save', defaultPath: path.join(app.getPath(film ? 'videos' : 'pictures'), path.basename(name)), filters: [film ? { name: 'Video', extensions: ['mp4'] } : { name: 'Picture', extensions: ['png'] }] })
     if (r.canceled || !r.filePath) return false
     fs.writeFileSync(r.filePath, bytes)
     return true

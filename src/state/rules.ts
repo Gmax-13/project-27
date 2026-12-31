@@ -1,7 +1,7 @@
 import { addDays, addMonths, monthOf, type ISO } from '../lib/dates'
 import type { Bill, Data, Goal, Plan, Step } from './model'
 
-export const POINTS = { habit: 10, todo: 5, top: 5, step: 20 }
+export const POINTS = { habit: 10, todo: 5, top: 5, step: 20, big: 250 }
 
 export const habitOn = (d: Data, id: string, day: ISO) => !!d.days[day]?.habits.includes(id)
 const run = (hit: (day: ISO) => boolean, today: ISO) => {
@@ -18,6 +18,7 @@ export function points(d: Data) {
   for (const day of Object.values(d.days)) p += day.habits.length * POINTS.habit + day.top.filter(t => t?.done).length * POINTS.top
   p += d.todos.filter(t => t.done).length * POINTS.todo
   p += [...d.goals.flatMap(g => g.steps), ...d.bucket].filter(s => s.done).length * POINTS.step
+  p += d.big.filter(g => g.done).length * POINTS.big
   return p
 }
 /** Level n starts at 140·n·(n−1) points, so every level needs more than the last. */

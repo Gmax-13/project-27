@@ -12,7 +12,7 @@ export interface PlannerBridge {
   chapter(book: string, n: number): Promise<Chapter>
   contributions(user: string): Promise<GitHubDay[]>
   askClaude(system: string, prompt: string, schema: object): Promise<unknown>
-  saveVideo(name: string, bytes: Uint8Array): Promise<boolean>
+  saveFile(name: string, bytes: Uint8Array): Promise<boolean>
   diary: {
     exists(): Promise<boolean>
     create(pass: string): Promise<void>

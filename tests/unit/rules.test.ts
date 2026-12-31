@@ -3,6 +3,7 @@ import { blank, blankDay, restore, type Bill } from '../../src/state/model'
 import { climb, columns, dayStreak, habitStreak, level, levelStart, monthMoney, occurrences, points, readAmount } from '../../src/state/rules'
 import { addDays, addMonths, monthDays, weekDays } from '../../src/lib/dates'
 import { CHAPTERS, isChapter, passage, randomChapter } from '../../src/lib/bible'
+import { shards } from '../../src/medal/shards'
 import { readIcs } from '../../src/lib/ics'
 import { readContributions, readVerses } from '../../electron/online'
 
@@ -45,6 +46,14 @@ test('month money adds up without rounding drift', () => {
 test('amounts are read the way people type them', () => {
   expect(['1,250', '12,50', '12.5', '1.250,00', '1,250.75', '€ 40', '1,000,000'].map(readAmount)).toEqual([1250, 12.5, 12.5, 1250, 1250.75, 40, 1000000])
   expect(['', 'abc', '-5', '0'].map(readAmount)).toEqual([null, null, null, null])
+})
+test('medal shards cover the whole medal exactly once, for any number of goals', () => {
+  const inside = ([x, y]: number[], p: number[][]) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; return on }
+  for (let n = 1; n <= 12; n++) {
+    const s = shards(n), hits = s.map(() => 0); expect(s).toHaveLength(n)
+    for (let x = 52.3; x < 350; x += 7.1) for (let y = 72.7; y < 370; y += 7.3) if (Math.hypot(x - 200, y - 220) < 149) { const h = s.map((q, i) => (inside([x, y], q.points) ? i : -1)).filter(i => i >= 0); expect(h, `${n} pieces at ${x},${y}`).toHaveLength(1); hits[h[0]]++ }
+    expect(Math.min(...hits)).toBeGreaterThan((hits.reduce((a, b) => a + b) / n) * .55)
+  }
 })
 test('overlapping plans sit side by side', () => {
   const p = (id: string, start: number, end: number) => ({ id, title: id, date: '', start, end, color: 'blue' as const })
