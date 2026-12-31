@@ -1,0 +1,9 @@
+// Starts the packaged app with an empty data folder. node tests/packaged.mjs <screenshot>
+import { _electron } from '@playwright/test'
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'planner-')), env = { ...process.env, PLANNER_DATA: dir, PLANNER_OFFSCREEN: '1' }, run = () => _electron.launch({ executablePath: path.resolve('release/win-unpacked/Project 27.exe'), env })
+let app = await run(), page = await app.firstWindow(); const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text())); page.setDefaultTimeout(10000)
+const box = page.getByLabel('Your name'); if (!(await box.inputValue())) await box.fill('Test'); for (let i = 0; i < 3; i++) await page.getByText('Next').click(); await page.getByText('Start my year').click(); await page.getByRole('checkbox', { name: 'Go to the gym' }).click(); await page.click('text=Open chapter'); await page.waitForSelector('.scripture', { timeout: 20000 }); await page.waitForTimeout(700); console.log('chapter:', await page.locator('.sheet h2').innerText()); await page.screenshot({ path: process.argv[2].replace('.png', '-card.png') })
+await app.close(); app = await run(); page = await app.firstWindow(); await page.waitForSelector('.habit'); await page.waitForTimeout(1200)
+console.log('packaged', await app.evaluate(({ app }) => app.isPackaged), '| kept ticks:', await page.locator('.habit[aria-checked=true]').count(), '| fonts:', await page.evaluate(() => [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.style))].join(', ')), '| greeting:', await page.locator('h1').innerText(), '| errors:', errs)
+await page.screenshot({ path: process.argv[2] }); await app.close(); fs.rmSync(dir, { recursive: true, force: true })

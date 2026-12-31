@@ -1,0 +1,60 @@
+# Project 27
+
+A personal yearly planner for Windows, with a little climber who goes higher every time you tick something off.
+
+![The Today page at sunrise](docs/today.jpg)
+
+| Night | Finances | Monthly recap video |
+|---|---|---|
+| ![Night mode](docs/night.jpg) | ![Finances](docs/finances.jpg) | ![A frame from a recap video](docs/recap.jpg) |
+
+## What's in it
+
+- **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, a random Bible chapter, your GitHub contributions, and a password-locked diary
+- **Calendar:** week and month views, drag to move, `.ics` import
+- **Health:** water, sleep, steps, workouts, meals and groceries
+- **Goals:** step trails, a mountain to climb, a life wheel and a bucket list
+- **Finances:** savings jar, budget, bills, subscriptions, no-spend days and a wishlist
+- **Work:** projects and tasks
+- **Vision board, Year in dots, Monthly reset** and a **monthly recap video** you can save as an MP4
+- Five landscapes that change with the time of day, and seven colour themes
+
+## Run it
+
+You need Windows and [Node.js](https://nodejs.org) 22 or later.
+
+```
+npm install
+npx install-electron
+npm start
+```
+
+`npm run installer` builds `release/Project-27-Setup.exe`. It isn't code-signed, so Windows shows an "unknown publisher" warning.
+
+To fill in your name on the setup screen, put `VITE_MY_NAME=YourName` in a file called `.env.local` before building.
+
+## Your data
+
+Everything is saved on your PC in `%APPDATA%\Project 27`, with daily backups. There is no account and no sync. The diary is encrypted with your password (scrypt and AES-256-GCM) and can't be recovered if you forget it. Everything else is stored as plain JSON.
+
+The app goes online for three things only:
+
+| What | Where | What is sent |
+|---|---|---|
+| Bible chapter | [bible.helloao.org](https://bible.helloao.org) (World English Bible, Catholic edition) | The chapter wanted |
+| Contributions | Your public GitHub profile page | The username you enter |
+| Recap video text | Claude, through the [Claude Code](https://claude.com/claude-code) login on your PC | The month's totals, your name and word, habit, goal and project names, and your Monthly reset notes. Money only if you tick it. Never the diary |
+
+The recap video itself is drawn on your PC. Without Claude Code, the app can make it with standard wording.
+
+## Tests
+
+```
+npm test            # logic
+npm run test:app    # the real app, with throwaway data
+npx vitest run --config vitest.live.ts   # the online services
+```
+
+## Credit
+
+The look is inspired by the 2027 planner by [@gabstaketwo](https://gabstaketwo.com). The code and artwork here are new. Fonts: Fraunces, Manrope and Doto (SIL Open Font License).

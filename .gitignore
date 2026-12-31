@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-electron
+release
+test-results
+.meridian
+.env*
+# Reference material that belongs to someone else
+*.pdf
+*.mp4
