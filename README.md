@@ -14,7 +14,7 @@ A personal yearly planner for Windows, with a little climber who goes higher eve
 
 - **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, the day's Bible reading (upload your church's monthly planner, or get a random chapter), your GitHub contributions, and a password-locked diary
 - **Calendar:** week and month views, drag to move, `.ics` import
-- **Health:** water, sleep, steps, workouts, meals and groceries
+- **Health:** calories and protein estimated from the meals you write down, targets, weight trend, a step goal that follows both, and a graph that lines it all up, plus water, sleep, workouts and groceries
 - **Goals:** the big yearly goals, each worth a shard of a medal that only comes together when you finish them all, plus step trails, a mountain to climb, a life wheel and a bucket list
 - **Finances:** savings jar, budget, bills, subscriptions, no-spend days and a wishlist
 - **Work:** projects and tasks
@@ -45,6 +45,7 @@ The app goes online for these things only:
 |---|---|---|
 | Bible chapter | [bible.helloao.org](https://bible.helloao.org) (World English Bible, Catholic edition) | The chapter wanted |
 | Contributions | Your public GitHub profile page | The username you enter |
+| Calorie estimates | Claude, through the same login, once you turn it on | The text of your meals and foods you corrected. Never your weight, height or age |
 | Church planner reading | Claude, through the same login | The picture you upload |
 | Recap video text | Claude, through the [Claude Code](https://claude.com/claude-code) login on your PC | The month's totals, your name and word, habit, goal and project names, and your Monthly reset notes. Money only if you tick it. Never the diary |
 

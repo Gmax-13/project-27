@@ -5,10 +5,17 @@ export function seed(today) {
   const habits = H.map(([id, name, icon, color, kind]) => ({ id, name, icon, color, ...(kind && { kind }) })), days = {}
   for (let i = 0; i < 40; i++) days[add(today, -i)] = { habits: habits.filter((_, j) => (i * 3 + j * 5) % 7 < (i ? 5 : 4)).map(h => h.id), top: [null, null, null], meals: {}, mood: (i * 7) % 5, energy: 64, water: 3 + (i * 2) % 6, sleep: 6 + (i % 4) * .5, steps: 4200, noSpend: i % 3 === 0 }
   days[today] = { ...days[today], mood: 1, water: 3, sleep: 7, bible: ['PSA', 23], top: [{ text: 'Finish the client edit', done: true }, { text: 'Send two pitches', done: false }, { text: 'Book the train', done: false }], meals: { Breakfast: 'Oats', Lunch: 'Dal and rice' } }
+  // A year of weigh-ins and meals, with gaps like real life has.
+  for (let i = 0; i < 365; i++) {
+    const day = (days[add(today, -i)] ??= { habits: [], top: [null, null, null], meals: {}, sleep: 6 + (i * 5) % 5 * .5, water: 4 + (i * 3) % 6, steps: 3500 + (i * 2137) % 7000 }), wob = ((i * 37) % 11 - 5) / 9
+    if (i % 5 !== 3) day.weight = Math.round((74.2 + Math.min(i, 220) * .045 + wob) * 10) / 10
+    if (i && i % 9 !== 4) day.food = { Lunch: { from: 'a day of food', items: [{ name: 'Everything', portion: '', kcal: 1850 + (i * 271) % 800, protein: 95 + (i * 53) % 70 }] } }
+  }
+  days[today].food = { Breakfast: { from: 'Oats', items: [{ name: 'Oats', portion: '1 bowl, 250 g', kcal: 290, protein: 11 }] }, Lunch: { from: 'Dal and rice', items: [{ name: 'Dal', portion: '1 cup, 200 g', kcal: 210, protein: 12 }, { name: 'Rice', portion: '1.5 cups, 240 g', kcal: 310, protein: 6 }] } }
   const m = today.slice(0, 7), st = (n, k) => Array.from({ length: n }, (_, i) => ({ id: `s${n}${k}${i}`, text: `Step ${i + 1}`, done: i < k, ...(i < k && { doneOn: today }) }))
   return {
     version: 1, ready: true, profile: { name: 'Sam', word: 'Steady', vision: 'Someone who sleeps well, saves on autopilot and says yes to more adventures.', currency: 'EUR' },
-    settings: { theme: 'alpine', scene: 'mountain', sound: false, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3 }, banked: 0, quotes: [], habits, days,
+    settings: { theme: 'alpine', scene: 'mountain', sound: false, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: true }, body: [{ height: 174, born: 1999, sex: 'male', activity: 'medium', target: 70 }], foods: {}, banked: 0, quotes: [], habits, days,
     todos: [{ id: 't1', text: 'Call the dentist', date: today, done: false }, { id: 't2', text: 'Water the plants', date: add(today, -1), done: false }],
     goals: [{ id: 'g1', title: 'Run a 10k', color: 'coral', steps: st(5, 2) }, { id: 'g2', title: 'Save my first 5,000', color: 'yellow', steps: st(4, 3) }, { id: 'g3', title: 'Read 24 books', color: 'green', steps: st(4, 1) }],
     big: [['Run a half marathon', 1], ['Launch my own app', 1], ['Save 10,000', 0], ['Read the whole New Testament', 0], ['Learn to swim properly', 0]].map(([title, done], i) => ({ id: `big${i}`, title, done: !!done, ...(done && { doneOn: today }), ...(i === 2 && { why: 'So I can choose my next step freely' }) })),

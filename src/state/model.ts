@@ -1,6 +1,7 @@
 import type { ISO } from '../lib/dates'
 import type { Script } from '../recap/facts'
 import type { ChurchDay } from '../lib/readings'
+import type { Body, KnownFood, Meal } from '../lib/nutrition'
 
 export const VERSION = 1
 export const YEAR = 2027
@@ -23,6 +24,8 @@ export interface Top { text: string; done: boolean; taskId?: string }
 export interface Day {
   habits: string[]; top: (Top | null)[]; meals: Record<string, string>
   mood?: number; energy?: number; bible?: [string, number]; water?: number; sleep?: number; steps?: number; noSpend?: boolean; auto?: boolean
+  /** In kg. */
+  weight?: number; food?: Record<string, Meal>
 }
 export interface Step { id: string; text: string; done: boolean; doneOn?: ISO }
 export interface Goal { id: string; title: string; color: Color; steps: Step[] }
@@ -57,6 +60,10 @@ export interface Data {
   settings: {
     theme: Theme; scene: Scene; sound: boolean; layouts: Record<string, Layout>
     waterGoal: number; sleepGoal: number; stepGoal: number; workoutGoal: number
+    /** Whether meals are estimated by Claude as they are written. */
+    autoFood: boolean
+    /** Whether the step goal moves with weight and calories. Needs the body details. */
+    autoSteps: boolean
   }
   /** Points kept from finished items that were later deleted. */
   banked: number
@@ -71,6 +78,9 @@ export interface Data {
   wheel: number[]
   plans: Plan[]
   workouts: Workout[]
+  /** Details the calorie and protein targets come from. Empty until they are filled in. */
+  body: Body[]
+  foods: Record<string, KnownFood>
   groceries: Step[]
   jar: { saved: number; goal: number }
   income: Money[]
@@ -100,9 +110,9 @@ export const blankDay = (): Day => ({ habits: [], top: [null, null, null], meals
 export const blank = (): Data => ({
   version: VERSION, ready: false,
   profile: { name: '', word: '', vision: '', currency: 'EUR' },
-  settings: { theme: 'alpine', scene: 'mountain', sound: true, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3 },
+  settings: { theme: 'alpine', scene: 'mountain', sound: true, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: false, autoSteps: true },
   banked: 0, quotes: [], habits: DAILY.map(h => ({ ...h })), days: {}, todos: [], goals: [], big: [], bucket: [], wheel: AREAS.map(() => 5),
-  plans: [], workouts: [], groceries: [], jar: { saved: 0, goal: 0 }, income: [], spends: [],
+  plans: [], workouts: [], body: [], foods: {}, groceries: [], jar: { saved: 0, goal: 0 }, income: [], spends: [],
   cats: ['Home', 'Food', 'Transport', 'Shopping', 'Fun', 'Health', 'Other'].map(n => ({ id: n.toLowerCase(), name: n, limit: 0 })),
   subs: [], bills: [], wishes: [], projects: [], tasks: [], board: [], resets: {}, readings: {}, recaps: {},
 })

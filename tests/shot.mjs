@@ -23,6 +23,8 @@ for (const j of jobs) {
     await page.click(`.side button[aria-label="${name}"]`)
     if (y) await page.evaluate(y => document.querySelector('.scroll').scrollTo(0, +y), y)
   }
+  if (process.env.RANGE && name === 'Health') await page.locator('[data-block=graph]').getByRole('button', { name: process.env.RANGE }).click()
+  if (process.env.HOVER && name === 'Health') { const b = await page.locator('.graph svg').boundingBox(); await page.locator('.graph svg').hover({ position: { x: b.width * .6, y: 200 } }) }
   await page.waitForTimeout(1500)
   const f = path.join(out, j.replace(/[^\w]+/g, '_') + `_${w}.png`)
   await (block ? page.locator(`[data-block=${block}]`) : page).screenshot({ path: f }); console.log(f)
