@@ -1,49 +1,58 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BookOpen, Dices, Plus, RefreshCw } from 'lucide-react'
 import type { Chapter, GitHubDay } from '../planner'
-import { isChapter, passage, randomChapter } from '../lib/bible'
+import { isChapter, passage, randomChapter, type Ref } from '../lib/bible'
+import { chapterLabel, chaptersOf, inReading, label, parseReadings } from '../lib/readings'
 import { QUOTES } from '../lib/quotes'
 import { diffDays, fmt } from '../lib/dates'
 import { dayOf, edit, remove, update, useApp, useData, useToday } from '../state/store'
 import { toggleHabit } from '../state/actions'
 import { habitOn } from '../state/rules'
+import { ChurchPlanner } from './ChurchPlanner'
 import { Del, Modal } from './ui'
 
 const clean = (e: unknown) => String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error|TypeError|DOMException|TimeoutError)?:? ?/, '')
 
-/** Today's random Bible chapter. The pick stays the same all day unless it is changed. */
+/** The day's reading from the church planner when there is one, otherwise a random chapter that stays the same all day. */
 export function BibleReader({ habit, onClose }: { habit?: string; onClose: () => void }) {
-  const data = useData(), today = useToday(), saved = dayOf(data, today).bible, ref = isChapter(saved) ? saved! : null
-  const [text, setText] = useState<Chapter | null>(null), [err, setErr] = useState(''), [go, retry] = useState(0), [book, n] = ref ?? []
+  const data = useData(), today = useToday(), church = data.readings[today], set = church?.text ? parseReadings(church.text) : null
+  const [random, setRandom] = useState(!set), [tab, setTab] = useState(0), [planner, setPlanner] = useState(false), [go, retry] = useState(0), [err, setErr] = useState('')
+  const saved = dayOf(data, today).bible, pickd = isChapter(saved) ? saved! : null, reading = !random && set ? set[Math.min(tab, set.length - 1)] : null, refs: Ref[] = reading ? chaptersOf(reading) : pickd ? [pickd] : [], id = refs.join('|')
+  const [text, setText] = useState<{ id: string; chapters: Chapter[] } | null>(null)
   const pick = () => update(d => {
     const read = Object.entries(d.days).filter(([k, x]) => x.bible && k !== today && x.habits.some(h => d.habits.find(q => q.id === h)?.kind === 'bible')).map(([, x]) => x.bible!)
-    edit(d, today).bible = randomChapter(ref ? [...read, ref] : read)
+    edit(d, today).bible = randomChapter(pickd ? [...read, pickd] : read)
   })
   useEffect(() => {
-    if (!book) { pick(); return }
+    if (!refs.length) { if (random) pick(); return }
     let on = true
-    setText(null); setErr('')
-    window.planner.chapter(book, n!).then(c => on && setText(c), e => on && setErr(clean(e)))
+    setErr('')
+    Promise.all(refs.map(([b, n]) => window.planner.chapter(b, n))).then(chapters => on && setText({ id, chapters }), e => on && setErr(clean(e)))
     return () => { on = false }
-  }, [book, n, go])
+  }, [id, go, random])
+  const ready = text?.id === id ? text.chapters : null
   const read = !!habit && habitOn(data, habit, today)
-  return <Modal title={ref ? passage(ref) : 'Today’s chapter'} onClose={onClose}>
+  if (planner) return <ChurchPlanner onClose={() => { setPlanner(false); setRandom(!useApp.getState().data.readings[today]?.text); setTab(0) }} />
+  return <Modal title={reading ? chapterLabel(reading) : pickd && random ? passage(pickd) : 'Today’s chapter'} onClose={onClose}>
+    {reading && <div className="stack" style={{ gap: 10, marginTop: -8 }}><p className="muted">{church?.feast && <>{church.feast}<br /></>}Mass reading: {label(reading)}</p>{set!.length > 1 && <div className="row wrap" role="group" aria-label="Readings">{set!.map((r, i) => <button key={i} className="btn small" aria-pressed={i === tab} onClick={() => setTab(i)}>{chapterLabel(r)}</button>)}</div>}</div>}
     {err ? <div className="stack" role="alert"><p>The chapter couldn’t be loaded. Check your internet connection.</p><p className="muted">{err}</p><button className="btn" onClick={() => retry(go + 1)}><RefreshCw />Try again</button></div>
-      : !text ? <p className="muted" role="status">Finding your chapter…</p>
-        : <div className="scripture" key={`${book}${n}`} tabIndex={0}>{text.verses.map((v, i) => <span key={i} className={v.poem ? 'poem' : ''}><sup>{v.n}</sup>{v.text} </span>)}</div>}
-    <div className="row wrap"><button className="btn" onClick={pick}><Dices />Another chapter</button><span className="muted grow">World English Bible, Catholic edition</span>{habit && <button className="btn dark" disabled={!text} onClick={() => { if (!read) toggleHabit(habit, today); onClose() }}>{read ? 'Close' : 'I’ve read it'}</button>}</div>
+      : !ready ? <p className="muted" role="status">Finding your chapter…</p>
+        : <div className={`scripture ${reading ? 'marked' : ''}`} key={id} tabIndex={0}>{ready.map((c, k) => <div key={k}>{refs.length > 1 && <h3>{passage(refs[k])}</h3>}{c.verses.map((v, i) => { const hit = !!reading && inReading(reading, refs[k][1], v.n); return <span key={i} className={`${v.poem ? 'poem' : ''} ${hit ? 'hit' : ''}`}><sup>{v.n}</sup>{v.text} </span> })}</div>)}</div>}
+    <div className="row wrap">{random ? <button className="btn" onClick={pick}><Dices />Another chapter</button> : <button className="btn" onClick={() => setRandom(true)}><Dices />Random chapter</button>}{random && set && <button className="btn" onClick={() => setRandom(false)}>Today’s reading</button>}<span className="grow" />{habit && <button className="btn dark" disabled={!ready} onClick={() => { if (!read) toggleHabit(habit, today); onClose() }}>{read ? 'Close' : 'I’ve read it'}</button>}</div>
+    <div className="row wrap"><span className="muted grow">World English Bible, Catholic edition</span><button className="link" onClick={() => setPlanner(true)}>{data.readings[today] ? 'Church planner' : 'Use my church planner'}</button></div>
   </Modal>
 }
 
 let cache: { user: string; at: number; days: GitHubDay[] } | null = null
 export function useGitHub(user?: string) {
-  const [days, setDays] = useState<GitHubDay[] | null>(cache && cache.user === user ? cache.days : null), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  const [days, setDays] = useState<GitHubDay[] | null>(cache && cache.user === user ? cache.days : null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), turn = useRef(0)
   const load = useCallback(async (force = false) => {
     if (!user) return
     if (!force && cache?.user === user && Date.now() - cache.at < 9 * 60_000) { setDays(cache.days); return }
+    const mine = ++turn.current // a slow older answer must not replace a newer one
     setBusy(true)
-    try { const d = await window.planner.contributions(user); cache = { user, at: Date.now(), days: d }; setDays(d); setErr('') }
-    catch (e) { setErr(clean(e) === 'Not found' ? `GitHub has no user called “${user}”.` : clean(e)) } finally { setBusy(false) }
+    try { const d = await window.planner.contributions(user); if (mine !== turn.current) return; cache = { user, at: Date.now(), days: d }; setDays(d); setErr('') }
+    catch (e) { if (mine === turn.current) setErr(clean(e) === 'Not found' ? `GitHub has no user called “${user}”.` : clean(e)) } finally { if (mine === turn.current) setBusy(false) }
   }, [user])
   useEffect(() => { setDays(cache && cache.user === user ? cache.days : null); setErr(''); load(); const t = setInterval(() => load(), 10 * 60_000); return () => clearInterval(t) }, [load])
   return { days, err, busy, load }
@@ -75,4 +84,7 @@ export function Quote() {
     {add && <Modal title="Add a quote" onClose={() => setAdd(false)}><form className="stack" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), text = String(f.get('t')).trim(); if (text) { update(d => { d.quotes.unshift({ text, by: String(f.get('b')).trim() }) }); setAdd(false) } }}><label className="lab">Quote<textarea className="field" name="t" autoFocus maxLength={280} /></label><label className="lab">Who said it<input className="field" name="b" maxLength={80} /></label><button className="btn dark">Add quote</button></form></Modal>}
   </div>
 }
-export const BibleButton = ({ onClick }: { onClick: () => void }) => <button type="button" className="btn small" onClick={onClick}><BookOpen />Open chapter</button>
+export function BibleButton({ onClick }: { onClick: () => void }) {
+  const text = useData().readings[useToday()]?.text, r = text ? parseReadings(text) : null
+  return <button type="button" className="btn small" aria-label="Open chapter" title={r ? 'Today’s reading' : 'A random chapter'} onClick={onClick}><BookOpen />{r ? r.map(chapterLabel).join(' · ') : 'Open chapter'}</button>
+}

@@ -8,3 +8,5 @@ test-results
 # Reference material that belongs to someone else
 *.pdf
 *.mp4
+# Personal calendars
+*.ics

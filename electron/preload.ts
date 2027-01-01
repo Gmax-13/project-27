@@ -12,7 +12,8 @@ const bridge: PlannerBridge = {
   night: on => ipc.send('night', on),
   chapter: (book, n) => ipc.invoke('chapter', book, n),
   contributions: user => ipc.invoke('contributions', user),
-  askClaude: (system, prompt, schema) => ipc.invoke('ask-claude', system, prompt, schema),
+  askClaude: (system, prompt, schema, picture) => ipc.invoke('ask-claude', system, prompt, schema, picture),
+  openPicture: () => ipc.invoke('open-picture'),
   saveFile: (name, bytes) => ipc.invoke('save-file', name, bytes),
   diary: {
     exists: () => ipc.invoke('diary-exists'), create: p => ipc.invoke('diary-create', p), unlock: p => ipc.invoke('diary-unlock', p),

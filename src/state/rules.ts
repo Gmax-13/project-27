@@ -1,4 +1,4 @@
-import { addDays, addMonths, monthOf, type ISO } from '../lib/dates'
+import { addDays, addMonths, monthOf, parse, type ISO } from '../lib/dates'
 import type { Bill, Data, Goal, Plan, Step } from './model'
 
 export const POINTS = { habit: 10, todo: 5, top: 5, step: 20, big: 250 }
@@ -80,6 +80,14 @@ export function monthMoney(d: Data, m: string) {
   const out = sum([spent, subs, bills])
   return { income, spent, subs, bills, out, left: round2(income - out), byCat }
 }
+
+/** Everything planned for a day. Repeating plans come back with that day as their date. */
+export const plansOn = (plans: Plan[], day: ISO): Plan[] => plans.filter(p => {
+  if (!p.repeat) return p.date === day
+  if (day < p.date || (p.until && day > p.until) || p.skip?.includes(day)) return false
+  const wd = parse(day).getDay()
+  return p.repeat === 'daily' || (p.repeat === 'weekdays' ? wd > 0 && wd < 6 : wd === parse(p.date).getDay())
+}).map(p => (p.repeat ? { ...p, date: day } : p))
 
 /** Places overlapping plans side by side. */
 export function columns(plans: Plan[]) {

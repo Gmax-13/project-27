@@ -1,5 +1,7 @@
 export interface Chapter { verses: { n: number; text: string; poem: boolean }[] }
 export interface GitHubDay { date: string; level: number; count: number }
+/** A picture as base64. */
+export interface Picture { type: string; data: string }
 export interface PlannerBridge {
   load(): Promise<{ candidates: string[]; note?: string }>
   save(json: string): Promise<void>
@@ -11,7 +13,8 @@ export interface PlannerBridge {
   night(on: boolean): void
   chapter(book: string, n: number): Promise<Chapter>
   contributions(user: string): Promise<GitHubDay[]>
-  askClaude(system: string, prompt: string, schema: object): Promise<unknown>
+  askClaude(system: string, prompt: string, schema: object, picture?: Picture): Promise<unknown>
+  openPicture(): Promise<Picture | null>
   saveFile(name: string, bytes: Uint8Array): Promise<boolean>
   diary: {
     exists(): Promise<boolean>

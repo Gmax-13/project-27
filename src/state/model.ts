@@ -1,5 +1,6 @@
 import type { ISO } from '../lib/dates'
 import type { Script } from '../recap/facts'
+import type { ChurchDay } from '../lib/readings'
 
 export const VERSION = 1
 export const YEAR = 2027
@@ -26,7 +27,9 @@ export interface Day {
 export interface Step { id: string; text: string; done: boolean; doneOn?: ISO }
 export interface Goal { id: string; title: string; color: Color; steps: Step[] }
 export interface BigGoal { id: string; title: string; why?: string; done: boolean; doneOn?: ISO }
-export interface Plan { id: string; title: string; date: ISO; start?: number; end?: number; color: Color; note?: string; uid?: string }
+export type PlanRepeat = 'daily' | 'weekdays' | 'weekly'
+/** `date` is the first day of a repeating plan; `skip` lists days it doesn't happen. */
+export interface Plan { id: string; title: string; date: ISO; start?: number; end?: number; color: Color; note?: string; uid?: string; repeat?: PlanRepeat; until?: ISO; skip?: ISO[] }
 export interface Workout { id: string; date: ISO; type: string; mins: number }
 export interface Money { id: string; name: string; amount: number; month: string }
 export interface Spend { id: string; name: string; amount: number; date: ISO; cat: string }
@@ -80,6 +83,8 @@ export interface Data {
   tasks: Task[]
   board: BoardItem[]
   resets: Record<string, Reset>
+  /** Each day's reading from the church's monthly planner. */
+  readings: Record<ISO, ChurchDay>
   /** The words Claude wrote for each month's video. */
   recaps: Record<string, Script>
 }
@@ -99,7 +104,7 @@ export const blank = (): Data => ({
   banked: 0, quotes: [], habits: DAILY.map(h => ({ ...h })), days: {}, todos: [], goals: [], big: [], bucket: [], wheel: AREAS.map(() => 5),
   plans: [], workouts: [], groceries: [], jar: { saved: 0, goal: 0 }, income: [], spends: [],
   cats: ['Home', 'Food', 'Transport', 'Shopping', 'Fun', 'Health', 'Other'].map(n => ({ id: n.toLowerCase(), name: n, limit: 0 })),
-  subs: [], bills: [], wishes: [], projects: [], tasks: [], board: [], resets: {}, recaps: {},
+  subs: [], bills: [], wishes: [], projects: [], tasks: [], board: [], resets: {}, readings: {}, recaps: {},
 })
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)

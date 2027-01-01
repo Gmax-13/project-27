@@ -1,7 +1,8 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, type OpenDialogOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, protocol, type OpenDialogOptions } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import type { Picture } from '../src/planner'
 import { askClaude } from './claude'
 import { Diary } from './diary'
 import { chapter, contributions } from './online'
@@ -65,7 +66,17 @@ function start() {
   ipcMain.handle('diary-save', (_e, j: string) => diary.save(j))
   ipcMain.handle('diary-change', (_e, a: string, b: string) => diary.change(a, b))
   ipcMain.handle('diary-lock', () => diary.lock())
-  ipcMain.handle('ask-claude', (_e, system: string, prompt: string, schema: object) => askClaude(system, prompt, schema, app.getPath('userData')))
+  ipcMain.handle('ask-claude', (_e, system: string, prompt: string, schema: object, picture?: Picture) => askClaude(system, prompt, schema, app.getPath('userData'), picture))
+  ipcMain.handle('open-picture', async (): Promise<Picture | null> => {
+    const [f] = await pick({ title: 'Choose your church planner', properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'webp'] }] })
+    if (!f) return null
+    const raw = fs.readFileSync(f), type = raw[0] === 0x89 ? 'image/png' : raw.toString('latin1', 8, 12) === 'WEBP' ? 'image/webp' : 'image/jpeg', img = nativeImage.createFromBuffer(raw), { width, height } = img.getSize(), long = Math.max(width, height)
+    if (img.isEmpty() && type !== 'image/webp') throw new Error('That file isn’t a picture.')
+    // Phone photos are far larger than needed, so they are shrunk while the print stays readable.
+    if (!img.isEmpty() && (long > 2400 || raw.length > 3_500_000)) { const k = Math.min(1, 2400 / long); return { type: 'image/jpeg', data: img.resize({ width: Math.round(width * k), height: Math.round(height * k), quality: 'best' }).toJPEG(90).toString('base64') } }
+    if (raw.length > 3_700_000) throw new Error('That picture is too large. Save it as a JPG and try again.')
+    return { type, data: raw.toString('base64') }
+  })
   ipcMain.handle('save-file', async (_e, name: string, bytes: Uint8Array) => {
     const film = name.endsWith('.mp4')
     const r = await dialog.showSaveDialog(win!, { title: 'Save', defaultPath: path.join(app.getPath(film ? 'videos' : 'pictures'), path.basename(name)), filters: [film ? { name: 'Video', extensions: ['mp4'] } : { name: 'Picture', extensions: ['png'] }] })

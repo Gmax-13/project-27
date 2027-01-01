@@ -12,7 +12,7 @@ A personal yearly planner for Windows, with a little climber who goes higher eve
 
 ## What's in it
 
-- **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, a random Bible chapter, your GitHub contributions, and a password-locked diary
+- **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, the day's Bible reading (upload your church's monthly planner, or get a random chapter), your GitHub contributions, and a password-locked diary
 - **Calendar:** week and month views, drag to move, `.ics` import
 - **Health:** water, sleep, steps, workouts, meals and groceries
 - **Goals:** the big yearly goals, each worth a shard of a medal that only comes together when you finish them all, plus step trails, a mountain to climb, a life wheel and a bucket list
@@ -39,12 +39,13 @@ To fill in your name on the setup screen, put `VITE_MY_NAME=YourName` in a file 
 
 Everything is saved on your PC in `%APPDATA%\Project 27`, with daily backups. There is no account and no sync. The diary is encrypted with your password (scrypt and AES-256-GCM) and can't be recovered if you forget it. Everything else is stored as plain JSON.
 
-The app goes online for three things only:
+The app goes online for these things only:
 
 | What | Where | What is sent |
 |---|---|---|
 | Bible chapter | [bible.helloao.org](https://bible.helloao.org) (World English Bible, Catholic edition) | The chapter wanted |
 | Contributions | Your public GitHub profile page | The username you enter |
+| Church planner reading | Claude, through the same login | The picture you upload |
 | Recap video text | Claude, through the [Claude Code](https://claude.com/claude-code) login on your PC | The month's totals, your name and word, habit, goal and project names, and your Monthly reset notes. Money only if you tick it. Never the diary |
 
 The recap video itself is drawn on your PC. Without Claude Code, the app can make it with standard wording.
