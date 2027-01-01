@@ -1,5 +1,4 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { AudioBufferSource, BufferTarget, canEncodeAudio, canEncodeVideo, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH } from 'mediabunny'
 import type { Color, Scene, Tod } from '../state/model'
 import { FILM_BOX, Landscape, PATHS } from '../scenes/art'
 import { along } from '../scenes/Backdrop'
@@ -8,9 +7,9 @@ import { palette } from '../scenes/palette'
 import { Weather } from '../components/art'
 import { MOODS } from '../state/model'
 import type { Facts, Kind, Script } from './facts'
-import { music } from './music'
+import { encodeFilm } from './encode'
 
-export const W = 1920, H = 1080, FPS = 30
+export const W = 1920, H = 1080
 const INTRO = 6, PART = 6.2, OUTRO = 6.5, FADE = .8, SCALE = W / FILM_BOX[2]
 const HUES: Record<Color, [string, string]> = { coral: ['#ee8f7e', '#fbc0b3'], yellow: ['#efc24d', '#fbe6a6'], green: ['#72b984', '#b3e0b8'], blue: ['#74a8e6', '#b9d8fa'], lilac: ['#9a86dd', '#cfc3f6'], pink: ['#ec9cbf', '#fbd0e0'], teal: ['#65bdb6', '#b3e4de'], orange: ['#f0a263', '#fbd3ae'] }
 const MOOD = ['#f8c64c', '#f3a174', '#bcc7de', '#7fa9e3', '#8b78cf']
@@ -81,23 +80,12 @@ export async function makeVideo(f: Facts, s: Script, look: { scene: Scene; face?
     const put = (k: number, fn: () => void) => { const q = ease((t - .35 - k * .14) / .8); g.save(); g.globalAlpha *= q; g.translate((1 - q) * -30, 0); fn(); g.restore() }
     head.forEach((l, k) => put(k, () => text(l, 190, y0 + k * 92, serif(84), INK))); cap.forEach((l, k) => put(head.length + k, () => text(l, 194, y0 + head.length * 92 + 8 + k * 52, sans(35, 600), SOFT))); draw[sc.kind](t); g.restore()
   }
-  const size = { width: W, height: H, bitrate: QUALITY_HIGH }
-  if (!(await canEncodeVideo('avc', size))) throw new Error('This PC can’t write MP4 video.')
-  const out = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() }), video = new CanvasSource(cv, { codec: 'avc', bitrate: QUALITY_HIGH }), codec = (await canEncodeAudio('aac')) ? 'aac' as const : 'opus' as const, audio = new AudioBufferSource({ codec, bitrate: 160_000 })
-  out.addVideoTrack(video, { frameRate: FPS }); out.addAudioTrack(audio); await out.start()
-  const song = await music(s.tune, total, starts.slice(1)); await audio.add(song); audio.close()
-  const frames = Math.round(total * FPS)
-  for (let k = 0; k < frames; k++) {
-    if (stop.aborted) { await out.cancel(); throw new Error('Cancelled') }
-    const now = k / FPS, i = starts.findLastIndex(x => now >= x), t = now - starts[i]
+  return encodeFilm({ canvas: cv, seconds: total, tune: s.tune, cuts: starts.slice(1), progress, stop, draw: now => {
+    const i = starts.findLastIndex(x => now >= x), t = now - starts[i]
     g.globalAlpha = 1; g.clearRect(0, 0, W, H); part(i, t)
     const left = (starts[i + 1] ?? Infinity) - now
     if (left < FADE / 2) { g.globalAlpha = 1 - left / (FADE / 2); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H) } else if (i && t < FADE / 2) { g.globalAlpha = 1 - t / (FADE / 2); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H) }
     if (now > total - 1) { g.globalAlpha = now - (total - 1); g.fillStyle = '#101c5a'; g.fillRect(0, 0, W, H) }
     g.globalAlpha = 1
-    await video.add(now, 1 / FPS)
-    if (k % 15 === 0) { progress(k / frames); await new Promise(r => setTimeout(r)) }
-  }
-  video.close(); await out.finalize(); progress(1)
-  return { blob: new Blob([out.target.buffer!], { type: 'video/mp4' }), seconds: total }
+  } })
 }

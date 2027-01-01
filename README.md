@@ -13,7 +13,7 @@ A personal yearly planner for Windows, with a little climber who goes higher eve
 ## What's in it
 
 - **Today:** everyday tasks and habits, top 3, to-dos, mood, energy, a daily quote, the day's Bible reading (upload your church's monthly planner, or get a random chapter), your GitHub contributions, and a password-locked diary
-- **Calendar:** week and month views, drag to move, `.ics` import
+- **Calendar** (off until you turn it on in Settings): week and month views, repeating plans, drag to move, `.ics` import
 - **Health:** calories and protein estimated from the meals you write down, targets, weight trend, a step goal that follows both, and a graph that lines it all up, plus water, sleep, workouts and groceries
 - **Goals:** the big yearly goals, each worth a shard of a medal that only comes together when you finish them all, plus step trails, a mountain to climb, a life wheel and a bucket list
 - **Finances:** savings jar, budget, bills, subscriptions, no-spend days and a wishlist

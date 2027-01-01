@@ -14,6 +14,8 @@ export interface PlannerBridge {
   chapter(book: string, n: number): Promise<Chapter>
   contributions(user: string): Promise<GitHubDay[]>
   askClaude(system: string, prompt: string, schema: object, picture?: Picture): Promise<unknown>
+  /** Used only when an optional extra is installed. */
+  extra(name: string, ...args: unknown[]): Promise<any>
   openPicture(): Promise<Picture | null>
   saveFile(name: string, bytes: Uint8Array): Promise<boolean>
   diary: {

@@ -62,6 +62,8 @@ export interface Data {
     waterGoal: number; sleepGoal: number; stepGoal: number; workoutGoal: number
     /** Whether meals are estimated by Claude as they are written. */
     autoFood: boolean
+    /** Whether the Calendar page is in the menu. Its plans are kept either way. */
+    calendar: boolean
     /** Goals picked for Today, up to three. Until some are picked, the first three show. */
     todayGoals?: string[]
     /** Whether the step goal moves with weight and calories. Needs the body details. */
@@ -112,7 +114,7 @@ export const blankDay = (): Day => ({ habits: [], top: [null, null, null], meals
 export const blank = (): Data => ({
   version: VERSION, ready: false,
   profile: { name: '', word: '', vision: '', currency: 'EUR' },
-  settings: { theme: 'alpine', scene: 'mountain', sound: true, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: false, autoSteps: true },
+  settings: { theme: 'alpine', scene: 'mountain', sound: true, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: false, calendar: false, autoSteps: true },
   banked: 0, quotes: [], habits: DAILY.map(h => ({ ...h })), days: {}, todos: [], goals: [], big: [], bucket: [], wheel: AREAS.map(() => 5),
   plans: [], workouts: [], body: [], foods: {}, groceries: [], jar: { saved: 0, goal: 0 }, income: [], spends: [],
   cats: ['Home', 'Food', 'Transport', 'Shopping', 'Fun', 'Health', 'Other'].map(n => ({ id: n.toLowerCase(), name: n, limit: 0 })),

@@ -77,11 +77,12 @@ export function GitHubCard() {
   </div>
 }
 export function Quote() {
-  const mine = useData().quotes, today = useToday(), [shift, setShift] = useState(0), [add, setAdd] = useState(false), all = [...mine, ...QUOTES]
-  const i = (Math.abs(diffDays('2027-01-01', today)) + shift) % all.length, q = all[i]
+  const mine = useData().quotes, today = useToday(), [pick, setPick] = useState<{ day: string; i: number } | null>(null), [add, setAdd] = useState(false), all = [...mine, ...QUOTES]
+  // A new quote each day, unless another one was asked for today.
+  const i = (pick?.day === today ? pick.i : Math.abs(diffDays('2027-01-01', today))) % all.length, q = all[i], show = (n: number) => setPick({ day: today, i: n })
   return <div className="quote"><div key={i} className="says"><p>“{q.text}”</p>{q.by && <span>{q.by}</span>}</div>
-    <div className="row" style={{ gap: 0 }}><button className="icon" aria-label="Another quote" title="Another quote" onClick={() => setShift(shift + 1)}><RefreshCw /></button><button className="icon" aria-label="Add my own quote" title="Add my own quote" onClick={() => setAdd(true)}><Plus /></button>{i < mine.length && <Del label="Delete this quote" onClick={() => remove('Quote deleted', d => { d.quotes.splice(i, 1) })} />}</div>
-    {add && <Modal title="Add a quote" onClose={() => setAdd(false)}><form className="stack" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), text = String(f.get('t')).trim(); if (text) { update(d => { d.quotes.unshift({ text, by: String(f.get('b')).trim() }) }); setAdd(false) } }}><label className="lab">Quote<textarea className="field" name="t" autoFocus maxLength={280} /></label><label className="lab">Who said it<input className="field" name="b" maxLength={80} /></label><button className="btn dark">Add quote</button></form></Modal>}
+    <div className="row" style={{ gap: 0 }}><button className="icon" aria-label="Another quote" title="Another quote" onClick={() => show(i + 1)}><RefreshCw /></button><button className="icon" aria-label="Add my own quote" title="Add my own quote" onClick={() => setAdd(true)}><Plus /></button>{i < mine.length && <Del label="Delete this quote" onClick={() => remove('Quote deleted', d => { d.quotes.splice(i, 1) })} />}</div>
+    {add && <Modal title="Add a quote" onClose={() => setAdd(false)}><form className="stack" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget), text = String(f.get('t')).trim(); if (text) { update(d => { d.quotes.unshift({ text, by: String(f.get('b')).trim() }) }); show(0); setAdd(false) } }}><label className="lab">Quote<textarea className="field" name="t" autoFocus maxLength={280} /></label><label className="lab">Who said it<input className="field" name="b" maxLength={80} /></label><button className="btn dark">Add quote</button></form></Modal>}
   </div>
 }
 export function BibleButton({ onClick }: { onClick: () => void }) {

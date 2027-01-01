@@ -16,6 +16,8 @@ import { Year } from './pages/Year'
 import { Reset } from './pages/Reset'
 import { Settings } from './pages/Settings'
 
+/** An optional extra, used when its folder is there. */
+const Extra = Object.values(import.meta.glob<{ default: ComponentType }>('./extra/index.tsx', { eager: true }))[0]?.default
 const PAGES: [Page, string, LucideIcon, ComponentType][] = [
   ['today', 'Today', Sun, Today], ['calendar', 'Calendar', CalendarDays, Calendar], ['health', 'Health', HeartPulse, Health], ['goals', 'Goals', MountainSnow, Goals],
   ['finances', 'Finances', CircleDollarSign, Finances], ['work', 'Work', Briefcase, Work], ['vision', 'Vision board', LayoutDashboard, Vision],
@@ -33,9 +35,10 @@ export function App() {
     {data.ready ? <>
       <aside className="side glass">
         <div className="year">{YEAR}</div><div className="word">{data.profile.word || 'Planner'}</div>
-        <nav aria-label="Pages">{PAGES.map(([id, name, Icon]) => <button key={id} title={name} aria-label={name} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon /><span>{name}</span></button>)}</nav>
+        <nav aria-label="Pages">{PAGES.filter(p => p[0] !== 'calendar' || data.settings.calendar).map(([id, name, Icon]) => <button key={id} title={name} aria-label={name} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}><Icon /><span>{name}</span></button>)}</nav>
       </aside>
       <main className="scroll" ref={scroll}><div className="page" key={page}><View /></div></main>
+      {Extra && page === 'today' && <Extra />}
     </> : <Setup />}
     {(saveError || toast) && <div className="toast" role="status">{saveError ? `Couldn't save: ${saveError}` : toast!.text}{!saveError && toast?.undo && <button onClick={undo}>Undo</button>}</div>}
   </>

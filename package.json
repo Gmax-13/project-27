@@ -1,7 +1,7 @@
 {
   "name": "project-27",
   "productName": "Project 27",
-  "version": "1.5.2",
+  "version": "1.7.0",
   "description": "A personal yearly planner for Windows",
   "author": "Gmax-13",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:ui": "vite build",
-    "build:shell": "esbuild electron/main.ts electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=dist-electron --out-extension:.js=.cjs",
+    "build:shell": "node scripts/build-shell.mjs",
     "build": "npm run typecheck && npm run build:ui && npm run build:shell",
     "start": "npm run build && electron .",
     "test": "vitest run",

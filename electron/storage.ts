@@ -3,14 +3,17 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 
 const PHOTO = /^[\w-]+\.(png|jpe?g|webp|gif|avif|bmp)$/i
+/** Encrypted files that go into a backup as they are. */
+const LOCKED = /^[\w.-]+\.locked$/
 const KEEP = 14
 
 /** Keeps the planner in one JSON file, with a daily backup and photos beside it. */
 export class Storage {
-  file: string; diary: string; backups: string; photos: string
+  file: string; diary: string; extra: string; backups: string; photos: string
   constructor(dir: string) {
     this.file = path.join(dir, 'planner.json')
     this.diary = path.join(dir, 'diary.locked')
+    this.extra = path.join(dir, 'extra')
     this.backups = path.join(dir, 'backups')
     this.photos = path.join(dir, 'photos')
     for (const d of [this.backups, this.photos]) fs.mkdirSync(d, { recursive: true })
@@ -65,7 +68,8 @@ export class Storage {
     const photos: Record<string, string> = {}
     for (const f of fs.readdirSync(this.photos)) if (json.includes(f)) photos[f] = fs.readFileSync(path.join(this.photos, f)).toString('base64')
     const diary = fs.existsSync(this.diary) ? fs.readFileSync(this.diary, 'utf8') : undefined
-    return JSON.stringify({ kind: 'life-planner-backup', data: JSON.parse(json), photos, diary })
+    const extra = fs.existsSync(this.extra) ? Object.fromEntries(fs.readdirSync(this.extra).filter(f => LOCKED.test(f)).map(f => [f, fs.readFileSync(path.join(this.extra, f)).toString('base64')])) : undefined
+    return JSON.stringify({ kind: 'life-planner-backup', data: JSON.parse(json), photos, diary, extra })
   }
   unpack(text: string) {
     const b = JSON.parse(text)
@@ -74,6 +78,12 @@ export class Storage {
     for (const [name, body] of Object.entries(b.photos ?? {})) {
       const to = this.photoPath(name)
       if (to && typeof body === 'string') fs.writeFileSync(to, Buffer.from(body, 'base64'))
+    }
+    const locked = Object.entries(b.extra ?? {}).filter(([f, body]) => LOCKED.test(f) && typeof body === 'string')
+    if (locked.length) {
+      if (fs.existsSync(this.extra)) fs.renameSync(this.extra, `${this.extra}-before-import-${Date.now()}`)
+      fs.mkdirSync(this.extra, { recursive: true })
+      for (const [f, body] of locked) fs.writeFileSync(path.join(this.extra, f), Buffer.from(body as string, 'base64'))
     }
     if (typeof b.diary === 'string') {
       JSON.parse(b.diary)

@@ -58,13 +58,14 @@ function start() {
     return f ? store.unpack(fs.readFileSync(f, 'utf8')) : null
   })
   const diary = new Diary(app.getPath('userData'))
+  let extra: { passwordChanged(a: string, b: string): unknown } | undefined
   ipcMain.handle('chapter', (_e, book: string, n: number) => chapter([book, n]))
   ipcMain.handle('contributions', (_e, user: string) => contributions(user))
   ipcMain.handle('diary-exists', () => diary.exists())
   ipcMain.handle('diary-create', (_e, p: string) => diary.create(p))
   ipcMain.handle('diary-unlock', (_e, p: string) => diary.unlock(p))
   ipcMain.handle('diary-save', (_e, j: string) => diary.save(j))
-  ipcMain.handle('diary-change', (_e, a: string, b: string) => diary.change(a, b))
+  ipcMain.handle('diary-change', (_e, a: string, b: string) => { const ok = diary.change(a, b); if (ok) extra?.passwordChanged(a, b); return ok })
   ipcMain.handle('diary-lock', () => diary.lock())
   ipcMain.handle('ask-claude', (_e, system: string, prompt: string, schema: object, picture?: Picture) => askClaude(system, prompt, schema, app.getPath('userData'), picture))
   ipcMain.handle('open-picture', async (): Promise<Picture | null> => {
@@ -92,6 +93,8 @@ function start() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.PLANNER_OFFSCREEN },
   })
   win.removeMenu()
+  const more = path.join(__dirname, 'extra.cjs') // optional, and fine without
+  if (fs.existsSync(more)) extra = require(more).default({ dir: app.getPath('userData'), win: () => win })
   win.once('ready-to-show', () => { if (process.env.PLANNER_OFFSCREEN) { win?.setPosition(-4000, 0); win?.showInactive() } else win?.show() })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', e => e.preventDefault())

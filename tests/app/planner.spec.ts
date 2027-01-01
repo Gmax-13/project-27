@@ -127,3 +127,20 @@ test('choosing which goals show on Today', async () => {
   await p.getByLabel('Choose goals for Today').click(); await expect(p.getByRole('checkbox', { name: 'Learn guitar' })).toBeDisabled(); await p.locator('.sheet').getByRole('checkbox', { name: 'Run a 10k' }).click(); await p.getByRole('checkbox', { name: 'Learn guitar' }).click(); await p.getByText('Done', { exact: true }).last().click(); await expect(g()).toContainText('Learn guitar'); await expect(g()).not.toContainText('Run a 10k')
   p = await k.reopen(); await expect(g()).toContainText('Learn guitar'); await expect(g()).not.toContainText('Run a 10k'); await k.go('Goals'); await p.getByLabel('Delete Learn guitar').click(); await k.go('Today'); await expect(g()).not.toContainText('Learn guitar'); await expect(g().locator('.trail')).toHaveCount(2); await k.done()
 })
+
+test('steps, sleep and water can be filled in for yesterday', async () => {
+  const k = new Kit(), y = addDays(today, -1), was = k.read().days; let p = await k.open(); await k.go('Health'); const f = (id: string) => k.block(id)
+  await f('steps').getByLabel('Previous day').click(); for (const c of ['steps', 'sleep', 'water']) await expect(f(c)).toContainText('Yesterday')
+  await f('steps').getByLabel('Total steps').fill('12,286'); await f('steps').getByText('Set', { exact: true }).click(); await expect(f('steps')).toContainText('12,286'); await p.getByLabel('Drink a glass of water').click(); await p.getByLabel('Hours of sleep').focus(); await p.keyboard.press('ArrowRight')
+  await f('water').getByLabel('Next day').click(); await expect(f('steps')).toContainText('Today'); await expect(f('steps')).toContainText('4,200'); p = await k.reopen(); const d = k.read().days
+  expect(d[y].steps).toBe(12286); expect(d[y].water).toBe((was[y].water ?? 0) + 1); expect(d[y].sleep).toBe(was[y].sleep + .5); for (const x of ['steps', 'sleep', 'water']) expect(d[today][x]).toBe(was[today][x]); await k.done()
+})
+
+test('the calendar is hidden until it is turned on, and keeps its plans', async () => {
+  const k = new Kit(), raw = k.read(), n = raw.plans.length; delete raw.settings.calendar; k.write(raw); const p = await k.open(), item = p.locator('.side button[aria-label="Calendar"]'); await expect(item).toHaveCount(0); await k.go('Settings'); await p.getByRole('group', { name: 'Calendar page' }).getByText('Show').click(); await expect(item).toHaveCount(1); await k.go('Calendar'); await expect(p.locator('.plan').first()).toBeVisible()
+  await k.reopen(); await expect(k.page.locator('.side button[aria-label="Calendar"]')).toHaveCount(1); expect(k.read().plans).toHaveLength(n); await k.done()
+})
+test('dragging a plan across another one', async () => {
+  const k = new Kit(), raw = k.read(), P = (id: string, start: number) => ({ id, title: id, date: today, start, end: start + 60, color: 'blue' }); raw.plans = [P('Mover', 540), P('Wall', 600)]; k.write(raw); const p = await k.open(); await k.go('Calendar'); const m = p.locator('.plan', { hasText: 'Mover' }), b = (await m.boundingBox())!
+  await p.mouse.move(b.x + 15, b.y + 10); await p.mouse.down(); for (const y of [30, 62, 90, 114]) await p.mouse.move(b.x + 15, b.y + y, { steps: 3 }); await p.mouse.up(); await expect(m).toHaveAttribute('aria-label', 'Mover, 11:00 to 12:00'); await expect(m).not.toHaveClass(/moving/); await k.done()
+})

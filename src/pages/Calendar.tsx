@@ -56,8 +56,7 @@ export function Calendar() {
   const down = (e: React.PointerEvent<HTMLButtonElement>, p: Plan, resize: boolean) => {
     if (e.button) return
     e.preventDefault(); e.stopPropagation()
-    const el = e.currentTarget.closest('button')!, cols = [...box.current!.querySelectorAll<HTMLElement>('.slot')], x0 = e.clientX, y0 = e.clientY, s0 = box.current!.scrollTop
-    el.setPointerCapture(e.pointerId)
+    const cols = [...box.current!.querySelectorAll<HTMLElement>('.slot')], x0 = e.clientX, y0 = e.clientY, s0 = box.current!.scrollTop
     let cur: typeof drag = null
     const mv = (ev: PointerEvent) => {
       if (!cur && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return
@@ -67,7 +66,7 @@ export function Calendar() {
       setDrag(cur)
     }
     const up = (ev: PointerEvent) => {
-      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); setDrag(null)
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); setDrag(null)
       if (cur && ev.type === 'pointerup') { const c = cur; update(d => {
         const b = d.plans.find(x => x.id === p.id)!, to = { date: c.date, start: c.start, end: c.end }
         if (!b.repeat) { Object.assign(b, to); return }
@@ -78,7 +77,7 @@ export function Calendar() {
         if (p.repeat) toast('Moved just this day. Tap the plan to change every day.')
        } else if (!cur && ev.type === 'pointerup') setOpen(p)
     }
-    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
   }
   const load = async () => {
     try {

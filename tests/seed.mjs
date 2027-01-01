@@ -15,7 +15,7 @@ export function seed(today) {
   const m = today.slice(0, 7), st = (n, k) => Array.from({ length: n }, (_, i) => ({ id: `s${n}${k}${i}`, text: `Step ${i + 1}`, done: i < k, ...(i < k && { doneOn: today }) }))
   return {
     version: 1, ready: true, profile: { name: 'Sam', word: 'Steady', vision: 'Someone who sleeps well, saves on autopilot and says yes to more adventures.', currency: 'EUR' },
-    settings: { theme: 'alpine', scene: 'mountain', sound: false, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: true }, body: [{ height: 174, born: 1999, sex: 'male', activity: 'medium', target: 70 }], foods: {}, banked: 0, quotes: [], habits, days,
+    settings: { theme: 'alpine', scene: 'mountain', sound: false, layouts: {}, waterGoal: 8, sleepGoal: 8, stepGoal: 8000, workoutGoal: 3, autoFood: true, calendar: true }, body: [{ height: 174, born: 1999, sex: 'male', activity: 'medium', target: 70 }], foods: {}, banked: 0, quotes: [], habits, days,
     todos: [{ id: 't1', text: 'Call the dentist', date: today, done: false }, { id: 't2', text: 'Water the plants', date: add(today, -1), done: false }],
     goals: [{ id: 'g1', title: 'Run a 10k', color: 'coral', steps: st(5, 2) }, { id: 'g2', title: 'Save my first 5,000', color: 'yellow', steps: st(4, 3) }, { id: 'g3', title: 'Read 24 books', color: 'green', steps: st(4, 1) }],
     big: [['Run a half marathon', 1], ['Launch my own app', 1], ['Save 10,000', 0], ['Read the whole New Testament', 0], ['Learn to swim properly', 0]].map(([title, done], i) => ({ id: `big${i}`, title, done: !!done, ...(done && { doneOn: today }), ...(i === 2 && { why: 'So I can choose my next step freely' }) })),
