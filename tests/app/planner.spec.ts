@@ -121,3 +121,9 @@ test('food and weight: set up, estimate, correct, catch up yesterday', async () 
   await f('graph').getByText('Show as a table').click(); await expect(f('graph').locator('tbody tr').nth(1)).toContainText('81 kg'); await f('graph').getByText('Show the graph').click(); await f('graph').locator('svg').first().focus(); await p.keyboard.press('ArrowLeft'); await expect(f('graph').locator('.gtip')).toContainText('2,550 kcal')
   p = await k.reopen(); await k.go('Health'); await expect(k.block('fuel')).toContainText('2,550'); await p.waitForTimeout(1500); await expect(k.block('meals')).toContainText('about 550 kcal'); await k.done()
 })
+
+test('choosing which goals show on Today', async () => {
+  const k = new Kit(), raw = k.read(); raw.goals.push({ id: 'g4', title: 'Learn guitar', color: 'blue', steps: [] }); k.write(raw); let p = await k.open(); const g = () => k.block('goals'); await expect(g()).toContainText('Read 24 books'); await expect(g()).not.toContainText('Learn guitar'); await expect(g()).not.toContainText('Step')
+  await p.getByLabel('Choose goals for Today').click(); await expect(p.getByRole('checkbox', { name: 'Learn guitar' })).toBeDisabled(); await p.locator('.sheet').getByRole('checkbox', { name: 'Run a 10k' }).click(); await p.getByRole('checkbox', { name: 'Learn guitar' }).click(); await p.getByText('Done', { exact: true }).last().click(); await expect(g()).toContainText('Learn guitar'); await expect(g()).not.toContainText('Run a 10k')
+  p = await k.reopen(); await expect(g()).toContainText('Learn guitar'); await expect(g()).not.toContainText('Run a 10k'); await k.go('Goals'); await p.getByLabel('Delete Learn guitar').click(); await k.go('Today'); await expect(g()).not.toContainText('Learn guitar'); await expect(g().locator('.trail')).toHaveCount(2); await k.done()
+})

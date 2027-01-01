@@ -27,6 +27,8 @@ export const level = (p: number) => { let n = 1; while (levelStart(n + 1) <= p) 
 
 const ratio = (s: Step[]) => (s.length ? s.filter(x => x.done).length / s.length : 0)
 export const goalPct = (g: Goal) => Math.round(ratio(g.steps) * 100)
+/** The goals shown on Today, in the order they have on the Goals page. */
+export const todayGoals = (d: Data) => (d.settings.todayGoals ? d.goals.filter(g => d.settings.todayGoals!.includes(g.id)) : d.goals).slice(0, 3)
 export const overallPct = (d: Data) => (d.goals.length ? Math.round((d.goals.reduce((a, g) => a + ratio(g.steps), 0) / d.goals.length) * 100) : 0)
 export const activeHabits = (d: Data) => d.habits.filter(h => !h.archived)
 export const habitsDone = (d: Data, day: ISO) => activeHabits(d).filter(h => habitOn(d, h.id, day)).length

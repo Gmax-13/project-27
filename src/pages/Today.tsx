@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Check, Moon, Sun, Sunrise, Sunset, Zap } from 'lucide-react'
 import { addDays, fmt, hm } from '../lib/dates'
 import { MOODS, TIMES, uid, type Habit, type Tod } from '../state/model'
-import { activeHabits, dayStreak, goalPct, habitOn, habitStreak, habitsDone, level, points } from '../state/rules'
+import { activeHabits, dayStreak, goalPct, habitOn, habitStreak, habitsDone, level, points, todayGoals } from '../state/rules'
 import { dayOf, edit, go, realTod, remove, update, useApp, useData, useTod, useToday } from '../state/store'
-import { bank, todosFor, toggleHabit, toggleStep, toggleTodo, toggleTop } from '../state/actions'
-import { Adder, arrows, Blocks, Del, Editable, Ring, Seg, Tick, useSlide } from '../components/ui'
+import { bank, todosFor, toggleHabit, toggleTodo, toggleTop } from '../state/actions'
+import { Adder, arrows, Blocks, Del, Editable, Modal, Ring, Seg, Tick, useSlide } from '../components/ui'
 import { TaskIcon, Weather } from '../components/art'
 import { Trail } from '../components/Trail'
 import { HabitEditor } from '../components/HabitEditor'
@@ -42,13 +42,16 @@ function Feel() {
     <div className="battery" role="slider" tabIndex={0} aria-label="Energy" aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy ?? 0} {...slide} onKeyDown={arrows(energy ?? 0, 5, 0, 100, set)}><i style={{ width: `${energy ?? 0}%` }}>{(energy ?? 0) > 9 && <Zap fill="currentColor" />}</i></div></>
 }
 function GoalGlance() {
-  const data = useData(), today = useToday()
-  if (!data.goals.length) return <><p className="empty">Your goals will show here with the next step for each.</p><button className="btn" onClick={() => go('goals')}>Add a goal</button></>
-  return <div className="stack" style={{ gap: 15 }}>{data.goals.slice(0, 4).map(g => {
-    const next = g.steps.find(s => !s.done)
-    return <div key={g.id} data-c={g.color}><div className="row"><b className="grow">{g.title}</b><span className="num">{goalPct(g)}%</span></div><Trail goal={g} />
-      {next ? <div className="line"><Tick on={false} label={`Finish: ${next.text}`} onClick={() => toggleStep(d => d.goals.find(x => x.id === g.id)!.steps, next.id, today)} />{next.text}</div> : <button className="link" onClick={() => go('goals')}>{g.steps.length ? 'All steps done' : 'Add the first step'}</button>}</div>
-  })}</div>
+  const data = useData()
+  if (!data.goals.length) return <><p className="empty">Your first three goals will show here.</p><button className="btn" onClick={() => go('goals')}>Add a goal</button></>
+  if (!todayGoals(data).length) return <p className="empty">No goals picked. Click choose to put up to three here.</p>
+  return <div className="glance">{todayGoals(data).map(g => <div key={g.id} data-c={g.color}><div className="row"><b className="grow">{g.title}</b><span className="num">{goalPct(g)}%</span></div><Trail goal={g} /></div>)}</div>
+}
+function PickGoals({ onClose }: { onClose: () => void }) {
+  const data = useData(), on = todayGoals(data).map(g => g.id), full = on.length >= 3
+  return <Modal title="Goals on Today" onClose={onClose}><p className="muted">{full ? 'Three picked. Untick one to swap it.' : `Pick up to three. ${on.length} picked.`}</p>
+    <ul className="stack">{data.goals.map(g => { const has = on.includes(g.id); return <li key={g.id} className="line" data-c={g.color} style={{ opacity: full && !has ? .5 : 1 }}><button type="button" role="checkbox" aria-checked={has} aria-label={g.title} disabled={full && !has} className="tick" onClick={() => update(d => { d.settings.todayGoals = has ? on.filter(x => x !== g.id) : [...on, g.id] })}><Check /></button><b className="grow">{g.title}</b><span className="num">{goalPct(g)}%</span></li> })}</ul>
+    <div className="row end"><button className="btn dark" onClick={onClose}>Done</button></div></Modal>
 }
 function Todos() {
   const data = useData(), today = useToday(), list = todosFor(data, today)
@@ -57,7 +60,7 @@ function Todos() {
     <Adder placeholder="Add a to-do" dark onAdd={text => update(d => { d.todos.push({ id: uid(), text, date: today, done: false }) })} /></>
 }
 export function Today() {
-  const data = useData(), today = useToday(), now = useApp(s => s.now), tod = useTod(), [filter, setFilter] = useState<'All' | 'To do' | 'Done'>('All'), [open, setOpen] = useState<'habits' | 'scene' | 'bible' | null>(null)
+  const data = useData(), today = useToday(), now = useApp(s => s.now), tod = useTod(), [filter, setFilter] = useState<'All' | 'To do' | 'Done'>('All'), [open, setOpen] = useState<'habits' | 'scene' | 'bible' | 'goals' | null>(null)
   const habits = activeHabits(data), done = habitsDone(data, today), p = points(data), bible = habits.find(h => h.kind === 'bible')
   const shown = habits.filter(h => filter === 'All' || habitOn(data, h.id, today) === (filter === 'Done'))
   return <>
@@ -75,11 +78,11 @@ export function Today() {
         <div className="habits">{shown.map(h => <HabitCard key={h.id} h={h} />)}</div>{!shown.length && <p className="empty">{!habits.length ? 'No habits yet. Press Edit to add one.' : filter === 'Done' ? 'None ticked yet today.' : 'All done for today.'}</p>}</> },
       { id: 'top', title: 'Top 3', span: 4, mid: 6, body: <TopThree /> },
       { id: 'feel', title: 'How do you feel?', hint: MOODS[dayOf(data, today).mood ?? -1], span: 4, mid: 6, body: <Feel /> },
-      { id: 'goals', title: 'Your goals', hint: <button className="link" onClick={() => go('goals')}>all steps</button>, span: 4, body: <GoalGlance /> },
+      { id: 'goals', title: 'Your goals', hint: <span className="row" style={{ gap: 14 }}>{data.goals.length > 0 && <button className="link" aria-label="Choose goals for Today" onClick={() => setOpen('goals')}>choose</button>}<button className="link" onClick={() => go('goals')}>all steps</button></span>, span: 4, body: <GoalGlance /> },
       { id: 'todos', title: 'To-dos', hint: `${todosFor(data, today).filter(t => !t.done).length} left`, span: 5, body: <Todos /> },
       { id: 'github', title: 'Project work', hint: 'GitHub', span: 3, mid: 6, body: <GitHubCard /> },
       { id: 'diary', title: 'Diary corner', hint: 'only you', span: 4, mid: 6, body: <DiaryCorner /> },
     ]} />
-    {open === 'habits' && <HabitEditor onClose={() => setOpen(null)} />}{open === 'scene' && <ScenePicker onClose={() => setOpen(null)} />}{open === 'bible' && <BibleReader habit={bible?.id} onClose={() => setOpen(null)} />}
+    {open === 'goals' && <PickGoals onClose={() => setOpen(null)} />}{open === 'habits' && <HabitEditor onClose={() => setOpen(null)} />}{open === 'scene' && <ScenePicker onClose={() => setOpen(null)} />}{open === 'bible' && <BibleReader habit={bible?.id} onClose={() => setOpen(null)} />}
   </>
 }

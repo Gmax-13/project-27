@@ -62,6 +62,8 @@ export interface Data {
     waterGoal: number; sleepGoal: number; stepGoal: number; workoutGoal: number
     /** Whether meals are estimated by Claude as they are written. */
     autoFood: boolean
+    /** Goals picked for Today, up to three. Until some are picked, the first three show. */
+    todayGoals?: string[]
     /** Whether the step goal moves with weight and calories. Needs the body details. */
     autoSteps: boolean
   }
